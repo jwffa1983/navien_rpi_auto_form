@@ -1,0 +1,693 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif}
+:root{
+  --navy:#1F3864;--blue:#2E5FA3;--blue-mid:#4472C4;--blue-light:#BDD7EE;--blue-pale:#DEEAF1;
+  --orange:#ED7D31;--green:#375623;--green-lt:#E2EFDA;
+  --gray-dark:#595959;--gray-mid:#A6A6A6;--gray-light:#F7F9FC;
+  --white:#fff;--yellow:#FFF2CC;--red:#C00000;
+}
+.app{padding:1.5rem 1rem;max-width:720px;margin:0 auto}
+.top-bar{background:var(--navy);border-radius:10px;padding:1rem 1.5rem;display:flex;align-items:center;gap:12px;margin-bottom:1.5rem}
+.top-bar i{color:#BDD7EE;font-size:22px}
+.top-bar-title{color:#fff;font-size:15px;font-weight:500}
+.top-bar-sub{color:#BDD7EE;font-size:12px;margin-top:2px}
+
+.mode-tabs{display:flex;gap:8px;margin-bottom:1.25rem}
+.tab-btn{flex:1;padding:10px;border:1.5px solid var(--color-border-tertiary);border-radius:8px;background:var(--color-background-primary);color:var(--color-text-secondary);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}
+.tab-btn.active{border-color:#4472C4;background:#DEEAF1;color:#1F3864;font-weight:500}
+.tab-btn i{font-size:16px}
+
+.panel{display:none}
+.panel.active{display:block}
+
+.upload-zone{border:2px dashed var(--color-border-secondary);border-radius:12px;padding:2.5rem 1rem;text-align:center;background:var(--color-background-secondary);cursor:pointer;transition:all .2s}
+.upload-zone:hover,.upload-zone.drag{border-color:#4472C4;background:#DEEAF1}
+.upload-zone i{font-size:36px;color:#4472C4;margin-bottom:10px;display:block}
+.upload-zone .uz-title{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.upload-zone .uz-sub{font-size:12px;color:var(--color-text-secondary)}
+.upload-zone input{display:none}
+
+.col-map{margin-top:1.25rem;display:none}
+.col-map-title{font-size:13px;font-weight:500;color:var(--navy);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.map-grid{display:grid;grid-template-columns:1fr 24px 1fr;gap:6px 6px;align-items:center}
+.map-label{font-size:12px;color:var(--color-text-secondary);padding:6px 8px;background:var(--color-background-secondary);border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-arrow{text-align:center;color:var(--gray-mid);font-size:14px}
+.map-select{font-size:12px;padding:6px 8px;border-radius:6px;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);color:var(--color-text-primary);width:100%}
+.map-select.matched{border-color:#4472C4;background:#DEEAF1;color:#1F3864}
+
+.preview-table-wrap{margin-top:1rem;overflow-x:auto;border-radius:8px;border:0.5px solid var(--color-border-tertiary)}
+.preview-table{width:100%;border-collapse:collapse;font-size:11px}
+.preview-table th{background:#1F3864;color:#fff;padding:6px 8px;text-align:left;white-space:nowrap}
+.preview-table td{padding:5px 8px;border-top:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);white-space:nowrap}
+.preview-table tr:nth-child(even) td{background:var(--color-background-secondary)}
+
+.section-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:1.25rem;margin-bottom:1rem}
+.sec-header{display:flex;align-items:center;gap:8px;margin-bottom:1rem;cursor:pointer}
+.sec-num{width:26px;height:26px;border-radius:6px;background:#4472C4;color:#fff;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sec-title{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.sec-badge{margin-left:auto;font-size:11px;padding:3px 8px;border-radius:20px}
+.badge-major{background:#FCE4D6;color:#C55A11}
+.badge-normal{background:#E2EFDA;color:#375623}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid.full{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-label{font-size:11px;color:var(--color-text-secondary);font-weight:500}
+.form-label.req::after{content:" *";color:var(--red)}
+.form-input{padding:7px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:6px;font-size:12px;background:var(--color-background-primary);color:var(--color-text-primary)}
+.form-input:focus{outline:none;border-color:#4472C4;box-shadow:0 0 0 2px #DEEAF1}
+.form-select{padding:7px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:6px;font-size:12px;background:var(--color-background-primary);color:var(--color-text-primary)}
+.form-select:focus{outline:none;border-color:#4472C4}
+.form-textarea{padding:7px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:6px;font-size:12px;resize:vertical;min-height:64px;background:var(--color-background-primary);color:var(--color-text-primary)}
+
+.supplier-row{display:grid;grid-template-columns:1fr 1fr 80px 60px;gap:8px;align-items:end;margin-bottom:8px;padding:8px;background:var(--color-background-secondary);border-radius:6px}
+.add-row-btn{display:flex;align-items:center;gap:6px;font-size:12px;color:#4472C4;cursor:pointer;padding:6px 0;width:fit-content}
+.add-row-btn:hover{color:#1F3864}
+.del-btn{padding:6px;background:#FCE4D6;border:none;border-radius:4px;color:#C55A11;cursor:pointer;font-size:12px}
+
+.meeting-row{display:flex;gap:8px;margin-bottom:8px;padding:10px;background:var(--color-background-secondary);border-radius:6px}
+.meeting-row>div{flex:1;display:flex;flex-direction:column;gap:4px}
+
+.prog-bar-wrap{display:flex;align-items:center;gap:8px;margin-bottom:1.25rem}
+.prog-bar{flex:1;height:6px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:#4472C4;border-radius:3px;transition:width .3s}
+.prog-label{font-size:11px;color:var(--color-text-secondary);min-width:36px;text-align:right}
+
+.bottom-bar{display:flex;gap:8px;margin-top:1.25rem;position:sticky;bottom:0;background:var(--color-background-primary);padding:10px 0 4px;border-top:0.5px solid var(--color-border-tertiary)}
+.btn-primary{flex:2;padding:10px 16px;background:#1F3864;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-primary:hover{background:#2E5FA3}
+.btn-secondary{flex:1;padding:10px;background:var(--color-background-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;font-size:13px;cursor:pointer}
+.btn-secondary:hover{background:var(--color-background-secondary)}
+.btn-orange{flex:2;padding:10px 16px;background:#ED7D31;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-orange:hover{background:#C55A11}
+
+.toast{position:fixed;top:16px;right:16px;background:#1F3864;color:#fff;padding:10px 16px;border-radius:8px;font-size:12px;display:none;align-items:center;gap:8px;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.toast.show{display:flex}
+.toast i{font-size:16px;color:#BDD7EE}
+
+.status-row{display:flex;gap:6px;align-items:center;padding:6px 8px;border-radius:6px;font-size:12px}
+.status-ok{background:#E2EFDA;color:#375623}
+.status-warn{background:#FFF2CC;color:#806800}
+.status-row i{font-size:14px}
+
+.part-type-toggle{display:flex;gap:6px;margin-bottom:1rem}
+.type-btn{padding:6px 12px;border-radius:20px;border:1.5px solid var(--color-border-tertiary);font-size:12px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary)}
+.type-btn.active.major{border-color:#ED7D31;background:#FCE4D6;color:#C55A11;font-weight:500}
+.type-btn.active.normal{border-color:#375623;background:#E2EFDA;color:#375623;font-weight:500}
+
+.collapse-body{overflow:hidden;transition:max-height .25s ease}
+.chevron{transition:transform .2s;color:var(--color-text-secondary);font-size:16px}
+.collapsed .chevron{transform:rotate(-90deg)}
+</style>
+
+<div class="app">
+<h2 class="sr-only">경동나비엔 개발구매 이관 자동 작성 도구</h2>
+
+<div class="top-bar">
+  <i class="ti ti-layout-grid" aria-hidden="true"></i>
+  <div>
+    <div class="top-bar-title">개발구매 이관 자동 작성 도구</div>
+    <div class="top-bar-sub">엑셀 업로드 자동 파싱 | 웹 직접 입력 | xlsx 이관 양식 생성</div>
+  </div>
+</div>
+
+<div class="mode-tabs">
+  <button class="tab-btn active" onclick="switchTab('upload')" id="tab-upload">
+    <i class="ti ti-upload" aria-hidden="true"></i> 기존 엑셀 업로드
+  </button>
+  <button class="tab-btn" onclick="switchTab('manual')" id="tab-manual">
+    <i class="ti ti-edit" aria-hidden="true"></i> 직접 입력
+  </button>
+</div>
+
+<!-- ── 업로드 탭 ── -->
+<div class="panel active" id="panel-upload">
+  <div class="upload-zone" id="drop-zone" onclick="document.getElementById('file-input').click()"
+       ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFile(event)">
+    <i class="ti ti-file-spreadsheet" aria-hidden="true"></i>
+    <div class="uz-title">기존 부품 관리 엑셀을 여기에 드래그하거나 클릭하세요</div>
+    <div class="uz-sub">.xlsx · .xls · .csv 지원 — 열 이름이 달라도 자동 매핑합니다</div>
+    <input type="file" id="file-input" accept=".xlsx,.xls,.csv" onchange="loadFile(event)">
+  </div>
+
+  <div class="col-map" id="col-map">
+    <div class="col-map-title"><i class="ti ti-arrows-left-right" aria-hidden="true"></i> 열 자동 매핑 결과 — 필요시 수정하세요</div>
+    <div class="map-grid" id="map-grid"></div>
+    <div class="preview-table-wrap" id="preview-wrap" style="display:none">
+      <table class="preview-table" id="preview-table"></table>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:1rem">
+      <button class="btn-orange" onclick="applyMapping()" style="flex:2"><i class="ti ti-wand" aria-hidden="true"></i> 자동 작성 시작</button>
+      <button class="btn-secondary" onclick="resetUpload()" style="flex:1">초기화</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 직접 입력 탭 ── -->
+<div class="panel" id="panel-manual">
+
+  <div class="prog-bar-wrap">
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="prog-label" id="prog-label">0%</div>
+  </div>
+
+  <div class="part-type-toggle">
+    <span style="font-size:12px;color:var(--color-text-secondary);align-self:center">부품 유형:</span>
+    <button class="type-btn active major" id="type-major" onclick="setType('major')">★ 주요부품 (화상회의)</button>
+    <button class="type-btn normal" id="type-normal" onclick="setType('normal')">일반부품 (이메일)</button>
+  </div>
+
+  <!-- 섹션 1 -->
+  <div class="section-card" id="sec1">
+    <div class="sec-header" onclick="toggleSec('sec1')">
+      <div class="sec-num">①</div>
+      <div class="sec-title">부품 기본 정보</div>
+      <span class="sec-badge badge-major" id="type-badge">주요부품</span>
+      <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+    </div>
+    <div class="collapse-body" id="sec1-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label req">부품번호 (P/N)</label>
+          <input class="form-input" id="f-pn" placeholder="예: KDNV-001234" oninput="calcProgress()">
+        </div>
+        <div class="form-group">
+          <label class="form-label req">부품명 (한글)</label>
+          <input class="form-input" id="f-name-ko" placeholder="예: 열교환기 어셈블리" oninput="calcProgress()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">부품명 (영문)</label>
+          <input class="form-input" id="f-name-en" placeholder="Heat Exchanger Assembly">
+        </div>
+        <div class="form-group">
+          <label class="form-label req">적용 모델</label>
+          <input class="form-input" id="f-model" placeholder="예: NCB700, NCN24H" oninput="calcProgress()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">부품 등급</label>
+          <select class="form-select" id="f-grade" onchange="calcProgress()">
+            <option value="">선택</option>
+            <option value="주요부품">★ 주요부품 (화상회의 대상)</option>
+            <option value="일반부품">일반부품 (이메일 견적)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">개발 단계</label>
+          <select class="form-select" id="f-stage">
+            <option>선행개발</option><option>시작</option>
+            <option>개발완료</option><option>양산이관</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label req">담당 개발구매 담당자</label>
+          <input class="form-input" id="f-manager" placeholder="성명" oninput="calcProgress()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">이관 예정일</label>
+          <input class="form-input" type="date" id="f-date">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 섹션 2 -->
+  <div class="section-card" id="sec2">
+    <div class="sec-header" onclick="toggleSec('sec2')">
+      <div class="sec-num">②</div>
+      <div class="sec-title">공급업체 이력</div>
+      <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+    </div>
+    <div class="collapse-body" id="sec2-body">
+      <div id="supplier-rows"></div>
+      <div class="add-row-btn" onclick="addSupplier()">
+        <i class="ti ti-plus" aria-hidden="true"></i> 업체 추가
+      </div>
+    </div>
+  </div>
+
+  <!-- 섹션 3 -->
+  <div class="section-card" id="sec3">
+    <div class="sec-header" onclick="toggleSec('sec3')">
+      <div class="sec-num">③</div>
+      <div class="sec-title">견적 이력</div>
+      <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+    </div>
+    <div class="collapse-body" id="sec3-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">최종 채택 단가</label>
+          <input class="form-input" id="f-price" placeholder="예: 45,000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">통화</label>
+          <select class="form-select" id="f-currency">
+            <option>KRW</option><option>USD</option><option>CNY</option><option>EUR</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">견적 방식</label>
+          <select class="form-select" id="f-quot-type">
+            <option>화상회의</option><option>이메일</option><option>화상회의+이메일</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">견적 유효기간</label>
+          <input class="form-input" id="f-valid" placeholder="예: 2025-12-31">
+        </div>
+        <div class="form-group">
+          <label class="form-label">단가 조건 (INCOTERMS)</label>
+          <select class="form-select" id="f-inco">
+            <option>EXW</option><option>FOB</option><option>CIF</option><option>DAP</option><option>DDP</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">MOQ</label>
+          <input class="form-input" id="f-moq" placeholder="예: 100 EA">
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:10px">
+        <label class="form-label">단가 협의 주요 내용</label>
+        <textarea class="form-textarea" id="f-nego" placeholder="네고 과정, 주요 협의 사항 요약..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 섹션 4 - 주요부품만 -->
+  <div class="section-card" id="sec4" style="border-color:#ED7D31">
+    <div class="sec-header" onclick="toggleSec('sec4')">
+      <div class="sec-num" style="background:#ED7D31">④</div>
+      <div class="sec-title">화상회의 이력 <span style="font-size:11px;color:#C55A11">★ 주요부품 전용</span></div>
+      <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+    </div>
+    <div class="collapse-body" id="sec4-body">
+      <div id="meeting-rows"></div>
+      <div class="add-row-btn" onclick="addMeeting()">
+        <i class="ti ti-plus" aria-hidden="true"></i> 회의 추가
+      </div>
+    </div>
+  </div>
+
+  <!-- 섹션 5 -->
+  <div class="section-card" id="sec5">
+    <div class="sec-header" onclick="toggleSec('sec5')">
+      <div class="sec-num">⑤</div>
+      <div class="sec-title">기술 검토 / 품질 이슈</div>
+      <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+    </div>
+    <div class="collapse-body" id="sec5-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">현재 사양서 Rev.</label>
+          <input class="form-input" id="f-rev" placeholder="예: Rev.3">
+        </div>
+        <div class="form-group">
+          <label class="form-label">샘플 수령 횟수</label>
+          <input class="form-input" id="f-sample-cnt" type="number" placeholder="0">
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:10px">
+        <label class="form-label">주요 사양 변경 이력 요약</label>
+        <textarea class="form-textarea" id="f-spec-chg" placeholder="사양 변경 내용 요약..."></textarea>
+      </div>
+      <div class="form-group" style="margin-top:10px">
+        <label class="form-label">개발 중 품질 이슈 요약</label>
+        <textarea class="form-textarea" id="f-quality" placeholder="품질 이슈 및 조치 내용..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 섹션 6 -->
+  <div class="section-card" id="sec6">
+    <div class="sec-header" onclick="toggleSec('sec6')">
+      <div class="sec-num" style="background:#375623">⑥</div>
+      <div class="sec-title">이관 체크리스트</div>
+      <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+    </div>
+    <div class="collapse-body" id="sec6-body">
+      <div id="checklist-items"></div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="btn-secondary" onclick="clearForm()">초기화</button>
+    <button class="btn-primary" onclick="generateExcel()"><i class="ti ti-download" aria-hidden="true"></i> 이관 양식 xlsx 다운로드</button>
+  </div>
+</div>
+
+</div>
+
+<div class="toast" id="toast">
+  <i class="ti ti-check" aria-hidden="true"></i>
+  <span id="toast-msg"></span>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+let partType = 'major';
+let supplierCount = 0;
+let meetingCount = 0;
+
+const CHECKLIST = [
+  {cat:'공급업체', item:'사내 공급업체 등록 완료'},
+  {cat:'공급업체', item:'공급업체 계약서 체결 완료'},
+  {cat:'단가', item:'양산 단가 확정 및 시스템 등록'},
+  {cat:'단가', item:'단가 유효기간 확인'},
+  {cat:'품질', item:'품질 승인서 취득'},
+  {cat:'품질', item:'샘플 평가 최종 승인'},
+  {cat:'기술', item:'최종 사양서 전달 완료'},
+  {cat:'문서', item:'견적 이력 문서 전달'},
+  {cat:'문서', item:'화상회의 회의록 전달 (주요부품)'},
+  {cat:'특이사항', item:'개발 과정 특이사항 구두 인수인계'},
+];
+
+const COL_MAP_TARGETS = [
+  {key:'pn', label:'부품번호 (P/N)', keywords:['부품번호','part','p/n','품번','pn','no']},
+  {key:'name_ko', label:'부품명 (한글)', keywords:['부품명','품명','한글','name','명칭']},
+  {key:'model', label:'적용 모델', keywords:['모델','model','제품','적용','model_no']},
+  {key:'grade', label:'부품 등급', keywords:['등급','grade','구분','중요도','importance']},
+  {key:'manager', label:'담당자', keywords:['담당','manager','담당자','person','charge']},
+  {key:'supplier', label:'공급업체명', keywords:['업체','supplier','vendor','공급','공급사']},
+  {key:'price', label:'단가', keywords:['단가','price','금액','견적','unit','amt','amount']},
+  {key:'currency', label:'통화', keywords:['통화','currency','화폐','cur','money']},
+];
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('panel-'+tab).classList.add('active');
+}
+
+function setType(type) {
+  partType = type;
+  document.getElementById('type-major').className='type-btn'+(type==='major'?' active major':'');
+  document.getElementById('type-normal').className='type-btn'+(type==='normal'?' active normal':'');
+  document.getElementById('type-badge').textContent = type==='major'?'주요부품':'일반부품';
+  document.getElementById('type-badge').className = 'sec-badge '+(type==='major'?'badge-major':'badge-normal');
+  document.getElementById('sec4').style.opacity = type==='major'?'1':'0.45';
+  if(type==='major') document.getElementById('f-grade').value='주요부품';
+  else document.getElementById('f-grade').value='일반부품';
+}
+
+function toggleSec(id) {
+  const card = document.getElementById(id);
+  const body = document.getElementById(id+'-body');
+  card.classList.toggle('collapsed');
+  if(card.classList.contains('collapsed')) body.style.maxHeight='0';
+  else body.style.maxHeight='none';
+}
+
+function addSupplier() {
+  supplierCount++;
+  const n = supplierCount;
+  const div = document.createElement('div');
+  div.className='supplier-row';
+  div.id='sup-'+n;
+  div.innerHTML=`
+    <div class="form-group">
+      <label class="form-label">업체명</label>
+      <input class="form-input" placeholder="업체명" id="sup-name-${n}">
+    </div>
+    <div class="form-group">
+      <label class="form-label">선정여부</label>
+      <select class="form-select" id="sup-sel-${n}">
+        <option>검토 중</option><option>선정</option><option>미선정</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">견적 방식</label>
+      <select class="form-select" id="sup-quot-${n}">
+        <option>화상회의</option><option>이메일</option>
+      </select>
+    </div>
+    <button class="del-btn" onclick="document.getElementById('sup-${n}').remove()">
+      <i class="ti ti-trash" aria-hidden="true"></i>
+    </button>`;
+  document.getElementById('supplier-rows').appendChild(div);
+}
+
+function addMeeting() {
+  meetingCount++;
+  const n = meetingCount;
+  const div = document.createElement('div');
+  div.className='meeting-row';
+  div.id='mtg-'+n;
+  div.innerHTML=`
+    <div>
+      <label class="form-label">${n}차 회의 일자</label>
+      <input class="form-input" type="date" id="mtg-date-${n}">
+    </div>
+    <div>
+      <label class="form-label">회의 목적</label>
+      <select class="form-select" id="mtg-purpose-${n}">
+        <option>초도 사양 설명</option><option>단가 협의</option>
+        <option>샘플 검토</option><option>품질 이슈</option><option>기타</option>
+      </select>
+    </div>
+    <div style="flex:2">
+      <label class="form-label">결정 사항 요약</label>
+      <input class="form-input" id="mtg-result-${n}" placeholder="주요 결정 사항...">
+    </div>
+    <button class="del-btn" onclick="document.getElementById('mtg-${n}').remove()" style="align-self:flex-end">
+      <i class="ti ti-trash" aria-hidden="true"></i>
+    </button>`;
+  document.getElementById('meeting-rows').appendChild(div);
+}
+
+function initChecklist() {
+  const wrap = document.getElementById('checklist-items');
+  wrap.innerHTML='';
+  CHECKLIST.forEach((c,i)=>{
+    const div = document.createElement('div');
+    div.className='status-row '+(i%2===0?'':'');
+    div.style.cssText='display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;background:var(--color-background-secondary);margin-bottom:5px;font-size:12px';
+    div.innerHTML=`
+      <input type="checkbox" id="chk-${i}" style="width:16px;height:16px;accent-color:#375623">
+      <span style="color:var(--color-text-secondary);min-width:60px">${c.cat}</span>
+      <span style="color:var(--color-text-primary);flex:1">${c.item}</span>
+      <label for="chk-${i}" style="font-size:11px;color:var(--color-text-secondary);cursor:pointer">완료 체크</label>`;
+    wrap.appendChild(div);
+  });
+}
+
+function calcProgress() {
+  const fields = ['f-pn','f-name-ko','f-model','f-grade','f-manager'];
+  const filled = fields.filter(f=>{const el=document.getElementById(f);return el&&el.value.trim()!==''}).length;
+  const pct = Math.round((filled/fields.length)*100);
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-label').textContent=pct+'%';
+}
+
+function showToast(msg, duration=2500) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), duration);
+}
+
+function clearForm() {
+  document.querySelectorAll('.form-input,.form-select,.form-textarea').forEach(el=>el.value='');
+  document.getElementById('supplier-rows').innerHTML='';
+  document.getElementById('meeting-rows').innerHTML='';
+  supplierCount=0; meetingCount=0;
+  calcProgress();
+  initChecklist();
+  showToast('양식이 초기화되었습니다');
+}
+
+function dragOver(e){e.preventDefault();document.getElementById('drop-zone').classList.add('drag')}
+function dragLeave(){document.getElementById('drop-zone').classList.remove('drag')}
+function dropFile(e){e.preventDefault();dragLeave();const f=e.dataTransfer.files[0];if(f)processFile(f)}
+function loadFile(e){const f=e.target.files[0];if(f)processFile(f)}
+
+function processFile(file) {
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try {
+      const wb = XLSX.read(e.target.result, {type:'array'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const data = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+      if(!data.length){showToast('데이터를 읽을 수 없습니다');return;}
+      const headers = data[0].map(h=>String(h).trim());
+      renderMapping(headers, data);
+    } catch(err){showToast('파일 읽기 오류: '+err.message);}
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+let _headers=[], _data=[];
+
+function renderMapping(headers, data) {
+  _headers=headers; _data=data;
+  const grid = document.getElementById('map-grid');
+  grid.innerHTML='';
+  COL_MAP_TARGETS.forEach(target=>{
+    const matched = headers.findIndex(h=>{
+      const hl=h.toLowerCase().replace(/[_\s]/g,'');
+      return target.keywords.some(k=>hl.includes(k.replace(/[_\s]/g,'')));
+    });
+    const labelEl = document.createElement('div');
+    labelEl.className='map-label';
+    labelEl.textContent=target.label;
+    const arrow = document.createElement('div');
+    arrow.className='map-arrow';
+    arrow.textContent='←';
+    const sel = document.createElement('select');
+    sel.className='map-select'+(matched>=0?' matched':'');
+    sel.id='map-sel-'+target.key;
+    sel.innerHTML='<option value="">— 선택 안 함 —</option>'+
+      headers.map((h,i)=>`<option value="${i}"${i===matched?'selected':''}>${h}</option>`).join('');
+    grid.appendChild(labelEl);
+    grid.appendChild(arrow);
+    grid.appendChild(sel);
+  });
+
+  const previewData = data.slice(0, Math.min(6, data.length));
+  const table = document.getElementById('preview-table');
+  table.innerHTML='<tr>'+headers.map(h=>`<th>${h}</th>`).join('')+'</tr>'+
+    previewData.slice(1).map(row=>'<tr>'+headers.map((_,i)=>`<td>${row[i]||''}</td>`).join('')+'</tr>').join('');
+  document.getElementById('preview-wrap').style.display='block';
+  document.getElementById('col-map').style.display='block';
+  showToast(`${headers.length}개 열 감지 — 매핑을 확인하세요`);
+}
+
+function getMapVal(key, rowIdx) {
+  const sel = document.getElementById('map-sel-'+key);
+  if(!sel||sel.value==='') return '';
+  return _data[rowIdx][parseInt(sel.value)]||'';
+}
+
+function applyMapping() {
+  if(!_data.length){showToast('먼저 파일을 업로드하세요');return;}
+  const rows = _data.slice(1).filter(r=>r.some(c=>c!==''));
+  if(!rows.length){showToast('데이터 행이 없습니다');return;}
+
+  switchTab('manual');
+  const first = rows[0];
+  const rowIdx = 1;
+
+  const setValue = (id, key) => {
+    const sel = document.getElementById('map-sel-'+key);
+    if(sel&&sel.value!==''){
+      const el = document.getElementById(id);
+      if(el) el.value = _data[rowIdx][parseInt(sel.value)]||'';
+    }
+  };
+
+  setValue('f-pn','pn');
+  setValue('f-name-ko','name_ko');
+  setValue('f-model','model');
+  setValue('f-manager','manager');
+  setValue('f-price','price');
+  setValue('f-currency','currency');
+
+  const grade = getMapVal('grade', rowIdx);
+  if(grade) document.getElementById('f-grade').value=grade;
+
+  const suppName = getMapVal('supplier', rowIdx);
+  if(suppName){
+    addSupplier();
+    document.getElementById('sup-name-'+supplierCount).value=suppName;
+  }
+
+  if(rows.length > 1) {
+    showToast(`${rows.length}개 행 감지 — 1번째 행이 자동 입력되었습니다. 나머지는 행별로 생성하세요`, 3500);
+  } else {
+    showToast('자동 입력 완료! 내용을 확인 후 xlsx를 다운로드하세요', 3000);
+  }
+  calcProgress();
+}
+
+function resetUpload() {
+  _headers=[]; _data=[];
+  document.getElementById('col-map').style.display='none';
+  document.getElementById('preview-wrap').style.display='none';
+  document.getElementById('file-input').value='';
+}
+
+function generateExcel() {
+  const pn = document.getElementById('f-pn').value.trim();
+  if(!pn){showToast('부품번호를 입력하세요');return;}
+
+  const wb = XLSX.utils.book_new();
+
+  const now = new Date();
+  const dateStr = now.toISOString().slice(0,10);
+
+  const summaryData = [
+    ['경동나비엔 개발구매 → 양산구매 이관 양식','','',''],
+    ['작성일', dateStr, '부품번호', pn],
+    ['','','',''],
+    ['항목','내용','',''],
+    ['부품번호 (P/N)', document.getElementById('f-pn').value,'',''],
+    ['부품명 (한글)', document.getElementById('f-name-ko').value,'',''],
+    ['부품명 (영문)', document.getElementById('f-name-en').value,'',''],
+    ['적용 모델', document.getElementById('f-model').value,'',''],
+    ['부품 등급', document.getElementById('f-grade').value,'',''],
+    ['개발 단계', document.getElementById('f-stage').value,'',''],
+    ['담당 개발구매', document.getElementById('f-manager').value,'',''],
+    ['이관 예정일', document.getElementById('f-date').value,'',''],
+    ['','','',''],
+    ['── 견적 정보 ──','','',''],
+    ['최종 채택 단가', document.getElementById('f-price').value,'통화',document.getElementById('f-currency').value],
+    ['견적 방식', document.getElementById('f-quot-type').value,'INCOTERMS',document.getElementById('f-inco').value],
+    ['견적 유효기간', document.getElementById('f-valid').value,'MOQ',document.getElementById('f-moq').value],
+    ['단가 협의 내용', document.getElementById('f-nego').value,'',''],
+    ['','','',''],
+    ['── 기술 검토 ──','','',''],
+    ['사양서 Rev.', document.getElementById('f-rev').value,'샘플 수령 횟수',document.getElementById('f-sample-cnt').value],
+    ['사양 변경 이력', document.getElementById('f-spec-chg').value,'',''],
+    ['품질 이슈 요약', document.getElementById('f-quality').value,'',''],
+  ];
+
+  const ws1 = XLSX.utils.aoa_to_sheet(summaryData);
+  ws1['!cols']=[{wch:22},{wch:30},{wch:18},{wch:30}];
+  XLSX.utils.book_append_sheet(wb, ws1, '① 기본+견적 정보');
+
+  const supRows = [['업체명','선정 여부','견적 방식']];
+  document.querySelectorAll('[id^="sup-name-"]').forEach(el=>{
+    const n = el.id.replace('sup-name-','');
+    supRows.push([
+      el.value,
+      document.getElementById('sup-sel-'+n)?.value||'',
+      document.getElementById('sup-quot-'+n)?.value||''
+    ]);
+  });
+  const ws2 = XLSX.utils.aoa_to_sheet(supRows);
+  ws2['!cols']=[{wch:24},{wch:14},{wch:14}];
+  XLSX.utils.book_append_sheet(wb, ws2, '② 공급업체 이력');
+
+  const mtgRows = [['차수','회의 일자','회의 목적','결정 사항 요약']];
+  document.querySelectorAll('[id^="mtg-date-"]').forEach(el=>{
+    const n = el.id.replace('mtg-date-','');
+    mtgRows.push([
+      n+'차',
+      el.value,
+      document.getElementById('mtg-purpose-'+n)?.value||'',
+      document.getElementById('mtg-result-'+n)?.value||''
+    ]);
+  });
+  const ws3 = XLSX.utils.aoa_to_sheet(mtgRows);
+  ws3['!cols']=[{wch:8},{wch:14},{wch:18},{wch:40}];
+  XLSX.utils.book_append_sheet(wb, ws3, '④ 화상회의 이력');
+
+  const chkRows = [['번호','구분','확인 항목','완료 여부']];
+  CHECKLIST.forEach((c,i)=>{
+    const checked = document.getElementById('chk-'+i)?.checked;
+    chkRows.push([i+1, c.cat, c.item, checked?'✅ 완료':'□ 미완료']);
+  });
+  const ws4 = XLSX.utils.aoa_to_sheet(chkRows);
+  ws4['!cols']=[{wch:6},{wch:12},{wch:36},{wch:12}];
+  XLSX.utils.book_append_sheet(wb, ws4, '⑥ 이관 체크리스트');
+
+  const fname = `${pn}_이관양식_${dateStr}.xlsx`;
+  XLSX.writeFile(wb, fname);
+  showToast(`${fname} 다운로드 완료`, 3000);
+}
+
+addSupplier();
+addMeeting();
+initChecklist();
+calcProgress();
+</script>
